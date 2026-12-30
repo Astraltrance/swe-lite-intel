@@ -1,0 +1,51 @@
+name: Hämta data och publicera
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: Börja om utan tidigare värden (bara om de är trasiga)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.event_name != 'schedule' || vars.SWE_LITE_PUBLISH == 'on'
+    uses: ./.github/workflows/test.yml
+  # Publicering är avstängd tills variabeln SWE_LITE_PUBLISH är satt till on.
+  collect:
+    needs: test
+    if: github.ref == 'refs/heads/main' && vars.SWE_LITE_PUBLISH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m collector.build --out site/data --base-url https://astraltrance.github.io/swe-lite-intel ${{ inputs.fresh && '--fresh' || '' }}
+      # Ger offlinestödet ett versionsnummer, så att en ny version ersätter hela den gamla.
+      - run: sed -i "s/swe-lite-v1/swe-lite-${GITHUB_SHA:0:12}/" site/sw.js && grep -q "swe-lite-${GITHUB_SHA:0:12}" site/sw.js
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+  deploy:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

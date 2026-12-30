@@ -1,0 +1,21 @@
+# GitHub stänger av scheman i publika repon efter 60 dagar utan aktivitet. Det här återställer räknaren.
+name: Håll schemat igång
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  keepalive:
+    if: vars.SWE_LITE_PUBLISH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: |
+          for flow in publish.yml keepalive.yml; do
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$flow/enable"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}

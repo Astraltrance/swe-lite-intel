@@ -1,0 +1,28 @@
+name: Tester
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  units:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -b
+      # Syns som en varning i GitHub när Riksbankens datum snart tar slut. Stoppar inget.
+      - run: python3 -m tests.rate_dates
+      - run: node --test tests/*.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      # Kör i Chrome som redan finns på maskinen, så inget behöver laddas ned.
+      - run: npx --no-install playwright test

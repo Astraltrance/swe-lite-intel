@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sv" class="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types swe-lite">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Svenska och globala mätvärden på en sida: Föregående, Nu och Nästa för vald ort.">
+<meta name="theme-color" content="#1B2D50">
+<title>Swe Lite Intel</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app">
+<header class="head">
+<div class="sky"><svg aria-hidden="true" class="air" viewBox="0 0 1440 20" preserveAspectRatio="none" fill="none"><path class="a1" d=""></path><path class="a2" d=""></path><path class="a3" d=""></path></svg><h1>Swe Lite Intel</h1></div>
+<svg aria-hidden="true" class="day" viewBox="0 0 1440 20" preserveAspectRatio="none" fill="none"><path class="a1" d=""></path><path class="a2" d=""></path><path class="a3" d=""></path><path class="at0" d=""></path><path class="at" d=""></path></svg>
+<div class="under">
+<svg aria-hidden="true" class="ticks" viewBox="0 0 1440 10" preserveAspectRatio="none" fill="none"><path d="M60 0V6M120 0V6M180 0V6M240 0V6M300 0V6M420 0V6M480 0V6M540 0V6M600 0V6M660 0V6M780 0V6M840 0V6M900 0V6M960 0V6M1020 0V6M1140 0V6M1200 0V6M1260 0V6M1320 0V6M1380 0V6"></path><path class="six" d="M360 0V10M720 0V10M1080 0V10"></path></svg>
+<div class="hours" aria-hidden="true"></div>
+<span class="pole" aria-hidden="true"></span>
+<time></time>
+</div>
+<div class="inner bar"><div class="facts"><p class="sunfact"></p><p class="mut status" role="status">Hämtar data</p></div>
+<div class="ctrl">
+<button type="button" class="b place" aria-expanded="false" aria-controls="choose"><span>Ort: Stockholm</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 21.5c-4-4.6-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6.4-6 11zM10 10.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0"></path></svg></button>
+<button type="button" class="b" id="open-settings" aria-expanded="false" aria-controls="settings"><svg aria-hidden="true" class="set" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7h8M17 7h4M3 17h4M13 17h8M11 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M7 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0"></path></svg><span>Inställningar</span></button>
+<button type="button" class="b" id="only-next" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3.5 3.5h17v17h-17z"></path><path class="tick" stroke-width="2.5" d=""></path></svg><span>Bara med nästa värde</span></button>
+<button type="button" class="b" id="toggle-all">Fäll ihop alla</button>
+</div>
+</div>
+</header>
+<div class="wrap">
+<noscript><p>Sidan behöver JavaScript för att räkna ut och visa värdena.</p></noscript>
+<section class="choose" id="choose" aria-label="Välj ort" hidden>
+<div class="fields">
+<div class="find"><label for="ort">Sök ort</label><input id="ort" type="search" autocomplete="off" spellcheck="false" maxlength="40"></div>
+<div><label for="se">Elområde</label><select id="se"><option value="1">SE1</option><option value="2">SE2</option><option value="3">SE3</option><option value="4">SE4</option></select></div>
+</div>
+<div class="hits"></div>
+<p class="found" role="status"></p>
+<p class="mut">Elområdet följer med orten. Ändra det om din elräkning visar ett annat.</p>
+</section>
+<section class="choose" id="settings" aria-label="Inställningar" hidden>
+<div class="opt" role="group" aria-labelledby="set-mode"><p id="set-mode">Läge</p><div class="hits modes"></div></div>
+<div class="opt" role="group" aria-labelledby="set-theme"><p id="set-theme">Färgtema</p><div class="themes"></div></div>
+</section>
+<p class="missing" hidden></p>
+<nav class="nav" aria-label="Hoppa till grupp"><div class="navin"></div><button type="button" class="top"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 3.5h14M12 21V8M6 13.5L12 7.5l6 6"></path></svg><span>Toppen</span></button></nav>
+<main class="main" hidden>
+<div class="col">
+<section class="help">
+<h2>Så läser du</h2>
+<div class="helpin"><p class="key"><svg aria-hidden="true" width="54" height="22" viewBox="0 0 54 22" fill="none"><path class="ln" d="M5 17L27 11L49 5"></path><path class="dot" d="M5 17h.01M49 5h.01"></path><path class="ring" d="M27 11h.01"></path><path class="hole" d="M27 11h.01"></path></svg><span>Linjen visar om värdet stiger eller faller, inte hur mycket.</span></p>
+<p>Under Nu står skillnaden mot föregående värde. Står det i stället en tid eller ett datum är värdet äldre än det borde vara.</p>
+<p>Ett streck under Nästa betyder att värdet inte är känt i förväg.</p>
+<p>Tryck på en rad för förklaring och källa, och på en rubrik för att fälla ihop gruppen.</p>
+<p>I dygnsskalan högst upp är gult dagsljus, fälten bredvid gryning och skymning, och det mörka natt. Varje streck är en timme.</p></div>
+</section>
+</div>
+<div class="col"></div>
+<div class="col"><p class="note mut">Väder, luft, sol och elpris följer vald ort. Övriga värden är desamma i hela landet.</p></div>
+</main>
+<footer class="mut foot" hidden>
+<p>Ersätter inte officiella varningssystem.</p>
+<p>Källor: väder och luft från <a href="https://open-meteo.com/">Open-Meteo</a>, bearbetat till medelvärden och dygnsvärden (<a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>), med SMHI som reserv, luftdata från Copernicus Atmosphere Monitoring Service. Elpriser från <a href="https://www.elprisetjustnu.se/">Elpriset just nu.se</a>. Övrigt från Preem, Riksbanken, SCB, NOAA, USGS, Krisinformation.se och CISA.</p>
+<p><a href="privacy.html">Integritet</a></p>
+</footer>
+</div>
+</div>
+</body>
+</html>
