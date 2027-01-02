@@ -8,6 +8,9 @@ const temp = (kommun) => (places.findIndex((p) => p.kommun === kommun) / 10).toF
 const cell = (page, id, col = 'n') => page.locator(`tr[data-row="${id}"] .${col} .v`)
 const placeButton = (page) => page.locator('.place')
 
+// Testdatan har fasta datum. Utan fast klocka slutar testerna fungera när datumen har passerat.
+test.beforeEach(({ page }) => page.clock.setFixedTime(new Date(NOW)))
+
 async function open(page, { now = NOW, storage = {} } = {}) {
   const problems = []
   page.on('pageerror', (e) => problems.push('fel: ' + e.message))
@@ -501,7 +504,7 @@ test.describe('offline', () => {
     await expect.poll(() => page.evaluate(async () => (await (await caches.open('swe-lite-data')).keys()).length)).toBe(2)
     let asked = 0
     await context.route('**/data/**', (route) => { asked++; return route.fulfill({ status: 200, body: '<html>', contentType: 'text/html' }) })
-    await page.clock.install()
+    await page.clock.install({ time: new Date(NOW) })
     await page.reload()
     await expect(cell(page, 'petrol')).toHaveText('18,34')
     const before = asked
