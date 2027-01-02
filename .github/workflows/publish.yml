@@ -16,19 +16,37 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  test:
+  # Schemat hoppar över testerna när exakt samma version redan har klarat dem. Går det inte att avgöra körs testerna.
+  check:
     if: github.event_name != 'schedule' || vars.SWE_LITE_PUBLISH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      tested: ${{ steps.runs.outputs.tested }}
+    steps:
+      - id: runs
+        if: github.event_name == 'schedule'
+        run: n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq .total_count) || n=0; if [ "$n" -gt 0 ]; then echo "tested=yes" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+  test:
+    needs: check
+    if: needs.check.outputs.tested != 'yes'
     uses: ./.github/workflows/test.yml
   # Publicering är avstängd tills variabeln SWE_LITE_PUBLISH är satt till on.
   collect:
-    needs: test
-    if: github.ref == 'refs/heads/main' && vars.SWE_LITE_PUBLISH == 'on'
+    needs: [check, test]
+    if: github.ref == 'refs/heads/main' && vars.SWE_LITE_PUBLISH == 'on' && !cancelled() && needs.check.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped' && needs.check.outputs.tested == 'yes')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Syns som en varning i GitHub när Riksbankens datum snart tar slut. Stoppar inget.
+      - run: python3 -m tests.rate_dates
       - run: python3 -m collector.build --out site/data --base-url https://astraltrance.github.io/swe-lite-intel ${{ inputs.fresh && '--fresh' || '' }}
       # Ger offlinestödet ett versionsnummer, så att en ny version ersätter hela den gamla.
       - run: sed -i "s/swe-lite-v1/swe-lite-${GITHUB_SHA:0:12}/" site/sw.js && grep -q "swe-lite-${GITHUB_SHA:0:12}" site/sw.js
@@ -38,6 +56,7 @@ jobs:
           retention-days: 1
   deploy:
     needs: collect
+    if: needs.collect.result == 'success' && !cancelled()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -115,7 +115,7 @@ För orterna övervägdes två lösningar:
 - All extern text visas som text, aldrig som HTML.
 - Fel i en källa påverkar inte de andra.
 - Egna namn för lokal lagring och offlinecache, så att appen inte krockar med andra appar på samma webbadress.
-- Tester och säkerhetskontroller måste vara godkända före publicering.
+- Tester och säkerhetskontroller måste vara godkända före publicering. Schemalagda körningar hoppar över testerna om exakt samma version redan har klarat dem.
 - Integritetspolicy från första versionen.
 
 ## Klart när

@@ -12,12 +12,19 @@ FLOWS = {p.name: p.read_text() for p in (ROOT / ".github/workflows").glob("*.y*m
 WEB = {p.name: p.read_text() for p in (ROOT / "site").iterdir() if p.suffix in (".js", ".html", ".css")}
 
 ON = "vars.SWE_LITE_PUBLISH == 'on'"
+# Bara kod som klarat testerna får publiceras: nu, eller i en tidigare lyckad körning av exakt samma version.
+TESTED = "(needs.test.result == 'success' || needs.test.result == 'skipped' && needs.check.outputs.tested == 'yes')"
 REVIEWED = {
     "test.yml": ["run: python3 -m unittest -b", "run: python3 -m tests.rate_dates", "run: node --test tests/*.test.mjs",
                  "run: npm ci --ignore-scripts", "run: npx --no-install playwright test"],
-    "publish.yml": ["if: github.event_name != 'schedule' || " + ON, "needs: test", "if: github.ref == 'refs/heads/main' && " + ON,
+    "publish.yml": ["if: github.event_name != 'schedule' || " + ON, "if: github.event_name == 'schedule'",
+                    'run: n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq .total_count) || n=0; if [ "$n" -gt 0 ]; then echo "tested=yes" >> "$GITHUB_OUTPUT"; fi',
+                    "needs: check", "if: needs.check.outputs.tested != 'yes'",
+                    "needs: [check, test]", "if: github.ref == 'refs/heads/main' && " + ON + " && !cancelled() && needs.check.result == 'success' && " + TESTED,
+                    "run: python3 -m tests.rate_dates",
                     "run: python3 -m collector.build --out site/data --base-url https://astraltrance.github.io/swe-lite-intel ${{ inputs.fresh && '--fresh' || '' }}",
-                    'run: sed -i "s/swe-lite-v1/swe-lite-${GITHUB_SHA:0:12}/" site/sw.js && grep -q "swe-lite-${GITHUB_SHA:0:12}" site/sw.js', "needs: collect"],
+                    'run: sed -i "s/swe-lite-v1/swe-lite-${GITHUB_SHA:0:12}/" site/sw.js && grep -q "swe-lite-${GITHUB_SHA:0:12}" site/sw.js',
+                    "needs: collect", "if: needs.collect.result == 'success' && !cancelled()"],
     "keepalive.yml": ["if: " + ON, "run: |"],
 }
 
@@ -65,7 +72,9 @@ class Workflows(unittest.TestCase):
 
     def test_publishing_needs_tests_and_the_switch(self):
         publish = jobs(FLOWS["publish.yml"])
-        self.assertIn("needs: test", publish["collect"])
+        self.assertIn("needs: [check, test]", publish["collect"])
+        self.assertIn(TESTED, publish["collect"])
+        self.assertRegex(publish["check"], r"permissions:\n      actions: read\n    outputs:")
         self.assertIn("vars.SWE_LITE_PUBLISH == 'on'", publish["collect"])
         self.assertIn("needs: collect", publish["deploy"])
 
